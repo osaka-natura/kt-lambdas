@@ -1,0 +1,14 @@
+{
+  "name": "lambdas",
+  "version": "1.0.0",
+  "main": "index.js",
+  "author": "Renato Hideki Osaka <renato.osaka@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@fastify/aws-lambda": "^4.1.0",
+    "fastify": "^5.6.1"
+  }
+}

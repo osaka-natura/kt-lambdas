@@ -1,0 +1,34 @@
+services:
+  localstack:
+    container_name: localstack-main
+    image: localstack/localstack:latest
+    ports:
+      - "4566:4566"            # Gateway principal
+      - "4510-4559:4510-4559"  # Serviços externos
+    environment:
+      - SERVICES=lambda,s3,dynamodb,apigateway,sqs,sns,logs
+      - DEBUG=1
+      - LAMBDA_EXECUTOR=docker
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - PERSISTENCE=1          # Habilita persistência de dados
+    volumes:
+      # Volume nomeado para persistência (evita conflitos com /tmp)
+      - localstack-data:/var/lib/localstack
+      # Socket do Docker para executar lambdas em containers
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      # Scripts de inicialização (executam quando LocalStack fica ready)
+      - "./.localstack/init:/etc/localstack/init/ready.d"
+      # Código das lambdas (disponível para os scripts de init)
+      - "./src:/docker-entrypoint-initaws.d/lambdas"
+      # package.json para instalar dependências
+      - "./package.json:/docker-entrypoint-initaws.d/package.json"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+# Volume nomeado para persistir dados do LocalStack entre restarts
+volumes:
+  localstack-data:
